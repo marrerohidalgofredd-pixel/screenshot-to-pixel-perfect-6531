@@ -21,7 +21,7 @@ function Resumen() {
   const [condo, setCondo] = useState("");
   const [mes, setMes] = useState(() => todayISO().slice(0, 7));
   if (!db) return <Shell title="Resumen"><Loading /></Shell>;
-  const c = condo || db.condominios[0].nombre;
+  const c = condo || db.condominios[0]?.nombre ?? "";
   const list = monthTickets(db.tickets, c, mes);
   const gasto = monthlySpend(db.tickets, c, mes);
   const abiertos = list.filter((t) => t.estado !== "Cerrado").length;
