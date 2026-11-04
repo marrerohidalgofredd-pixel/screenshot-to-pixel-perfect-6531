@@ -28,7 +28,7 @@ function Form({ db }: { db: DB }) {
   const nav = useNavigate();
   const [t, setT] = useState<Ticket>(() => ({
     id: "", condominio: "", ubicacion: "", categoria: "plomería", prioridad: "Normal", reporta: "", celular: "", descripcion: "",
-    responsable: me || db.responsables[0]?.nombre ?? "", proveedor: "", costoMXN: null, diasGarantia: db.config.garantiaDefault, finGarantia: null,
+    responsable: me || (db.responsables[0]?.nombre ?? ""), proveedor: "", costoMXN: null, diasGarantia: db.config.garantiaDefault, finGarantia: null,
     calificacion: null, marcaGarantia: false, reaperturas: 0, estado: "Abierto", fechaApertura: todayISO(), fechaCierre: null, fechaPrimerCierre: null, notas: "",
   }));
   const [err, setErr] = useState("");
