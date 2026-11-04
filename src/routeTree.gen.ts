@@ -10,33 +10,102 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ProveedoresRouteImport } from './routes/proveedores'
+import { Route as ResumenRouteImport } from './routes/resumen'
+import { Route as TicketsIdRouteImport } from './routes/tickets.$id'
+import { Route as TicketsNuevoRouteImport } from './routes/tickets.nuevo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProveedoresRoute = ProveedoresRouteImport.update({
+  id: '/proveedores',
+  path: '/proveedores',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResumenRoute = ResumenRouteImport.update({
+  id: '/resumen',
+  path: '/resumen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TicketsIdRoute = TicketsIdRouteImport.update({
+  id: '/tickets/$id',
+  path: '/tickets/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TicketsNuevoRoute = TicketsNuevoRouteImport.update({
+  id: '/tickets/nuevo',
+  path: '/tickets/nuevo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/proveedores': typeof ProveedoresRoute
+  '/resumen': typeof ResumenRoute
+  '/tickets/$id': typeof TicketsIdRoute
+  '/tickets/nuevo': typeof TicketsNuevoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/proveedores': typeof ProveedoresRoute
+  '/resumen': typeof ResumenRoute
+  '/tickets/$id': typeof TicketsIdRoute
+  '/tickets/nuevo': typeof TicketsNuevoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/proveedores': typeof ProveedoresRoute
+  '/resumen': typeof ResumenRoute
+  '/tickets/$id': typeof TicketsIdRoute
+  '/tickets/nuevo': typeof TicketsNuevoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/proveedores'
+    | '/resumen'
+    | '/tickets/$id'
+    | '/tickets/nuevo'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/admin'
+    | '/proveedores'
+    | '/resumen'
+    | '/tickets/$id'
+    | '/tickets/nuevo'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/proveedores'
+    | '/resumen'
+    | '/tickets/$id'
+    | '/tickets/nuevo'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
+  ProveedoresRoute: typeof ProveedoresRoute
+  ResumenRoute: typeof ResumenRoute
+  TicketsIdRoute: typeof TicketsIdRoute
+  TicketsNuevoRoute: typeof TicketsNuevoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +117,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/proveedores': {
+      id: '/proveedores'
+      path: '/proveedores'
+      fullPath: '/proveedores'
+      preLoaderRoute: typeof ProveedoresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resumen': {
+      id: '/resumen'
+      path: '/resumen'
+      fullPath: '/resumen'
+      preLoaderRoute: typeof ResumenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tickets/$id': {
+      id: '/tickets/$id'
+      path: '/tickets/$id'
+      fullPath: '/tickets/$id'
+      preLoaderRoute: typeof TicketsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tickets/nuevo': {
+      id: '/tickets/nuevo'
+      path: '/tickets/nuevo'
+      fullPath: '/tickets/nuevo'
+      preLoaderRoute: typeof TicketsNuevoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
+  ProveedoresRoute: ProveedoresRoute,
+  ResumenRoute: ResumenRoute,
+  TicketsIdRoute: TicketsIdRoute,
+  TicketsNuevoRoute: TicketsNuevoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
