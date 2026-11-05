@@ -1,19 +1,30 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Ticket } from "@/lib/rules";
 
+const LINKS = [["/", "Mi carga"], ["/tickets/nuevo", "Nuevo ticket"], ["/proveedores", "Proveedores"], ["/resumen", "Resumen"], ["/admin", "Configuración"]] as const;
+
 export function Shell({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
+  const [open, setOpen] = useState(false);
   return (
-    <div className="mx-auto min-h-screen max-w-xl pb-24">
-      <header className="flex items-center justify-between gap-2 px-4 pt-6 pb-3">
-        <h1 className="text-2xl font-bold text-primary">{title}</h1>
+    <div className="mx-auto min-h-screen max-w-xl pb-12">
+      <header className="flex items-center justify-between gap-2 px-4 pt-5 pb-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <button aria-label="Abrir menú" onClick={() => setOpen(true)} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border bg-card text-xl text-primary">☰</button>
+          <h1 className="truncate text-2xl font-bold text-primary">{title}</h1>
+        </div>
         {action}
       </header>
       <main className="px-4">{children}</main>
-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t bg-card">
-        <div className="mx-auto grid max-w-xl grid-cols-4 text-center text-xs">
-          {([["/", "Mi carga"], ["/tickets/nuevo", "Nuevo"], ["/proveedores", "Proveedores"], ["/resumen", "Resumen"]] as const).map(([to, l]) => (
-            <Link key={to} to={to} className="py-3 font-semibold text-muted-foreground" activeProps={{ className: "py-3 font-semibold text-primary" }} activeOptions={{ exact: true }}>
+      <div className={`fixed inset-0 z-20 bg-foreground/40 transition-opacity ${open ? "opacity-100" : "pointer-events-none opacity-0"}`} onClick={() => setOpen(false)} />
+      <nav aria-label="Menú" className={`fixed inset-y-0 left-0 z-30 w-72 max-w-[80%] border-r bg-card p-4 shadow-xl transition-transform ${open ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="mb-4 flex items-center justify-between">
+          <span className="font-display text-lg font-bold text-primary">Mantenimiento</span>
+          <button aria-label="Cerrar menú" onClick={() => setOpen(false)} className="h-9 w-9 rounded-lg text-xl text-muted-foreground">✕</button>
+        </div>
+        <div className="space-y-1">
+          {LINKS.map(([to, l]) => (
+            <Link key={to} to={to} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-3 font-semibold text-foreground" activeProps={{ className: "block rounded-lg px-3 py-3 font-semibold bg-primary text-primary-foreground" }} activeOptions={{ exact: true }}>
               {l}
             </Link>
           ))}

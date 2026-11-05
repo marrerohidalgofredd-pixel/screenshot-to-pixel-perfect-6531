@@ -1,7 +1,8 @@
 export const CATEGORIAS = ["plomería", "electricidad", "herrería", "jardinería", "pintura", "accesos", "limpieza"] as const;
 export const PRIORIDADES = ["Urgente", "Normal", "Programado"] as const;
 export const ESTADOS = ["Abierto", "En revisión", "Con proveedor", "Cerrado"] as const;
-export type Estado = (typeof ESTADOS)[number];
+export type Estado = string;
+export const ESTADOS_FIJOS = ["Abierto", "Cerrado"];
 
 export interface Ticket {
   id: string;
@@ -26,11 +27,12 @@ export interface Ticket {
   /** Fecha del primer cierre: el costo cuenta solo en ese mes. */
   fechaPrimerCierre: string | null;
   notas: string;
+  precioEstimado?: number | null;
 }
 export interface Responsable { nombre: string; rol: string; iniciales: string }
-export interface Proveedor { nombre: string; categoria: string }
+export interface Proveedor { nombre: string; categoria: string; fechaAlta?: string; calificacionManual?: number | null; telefono?: string }
 export interface Condominio { nombre: string; unidades: number }
-export interface Config { tope: number; garantiaDefault: number; clave: string }
+export interface Config { tope: number; garantiaDefault: number; clave: string; estados?: string[] }
 
 export const addDays = (iso: string, d: number) => {
   const dt = new Date(iso + "T12:00:00");
@@ -97,3 +99,42 @@ export function providerStats(tickets: Ticket[], proveedor: string) {
 }
 
 export const mxn = (n: number) => n.toLocaleString("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
+
+export const estadosDe = (c: Config) => c.estados?.length ? c.estados : [...ESTADOS];
+
+export type Orden = "manual" | "az" | "za" | "recientes" | "antiguos";
+export function sortProveedores(ps: Proveedor[], o: Orden): Proveedor[] {
+  const a = [...ps];
+  if (o === "az") a.sort((x, y) => x.nombre.localeCompare(y.nombre, "es"));
+  if (o === "za") a.sort((x, y) => y.nombre.localeCompare(x.nombre, "es"));
+  if (o === "recientes") a.sort((x, y) => (y.fechaAlta ?? "").localeCompare(x.fechaAlta ?? ""));
+  if (o === "antiguos") a.sort((x, y) => (x.fechaAlta ?? "").localeCompare(y.fechaAlta ?? ""));
+  return a;
+}
+export function moveItem<T>(arr: T[], i: number, dir: -1 | 1): T[] {
+  const j = i + dir;
+  if (j < 0 || j >= arr.length) return arr;
+  const a = [...arr]; const tmp = a[i]!; a[i] = a[j]!; a[j] = tmp; return a;
+}
+export function nombreValido(ps: Proveedor[], nombre: string, actual?: string): string | null {
+  const n = nombre.trim();
+  if (!n) return "Escribe un nombre";
+  if (ps.some((p) => p.nombre.toLowerCase() === n.toLowerCase() && p.nombre !== actual)) return "Ya existe ese proveedor";
+  return null;
+}
+export function renameProveedor(ps: Proveedor[], ts: Ticket[], viejo: string, cambios: Partial<Proveedor>) {
+  const nuevo = cambios.nombre?.trim() || viejo;
+  return {
+    proveedores: ps.map((p) => (p.nombre === viejo ? { ...p, ...cambios, nombre: nuevo } : p)),
+    tickets: ts.map((t) => (t.proveedor === viejo ? { ...t, proveedor: nuevo } : t)),
+  };
+}
+export function removeEstado(estados: string[], ts: Ticket[], e: string) {
+  if (ESTADOS_FIJOS.includes(e)) return { estados, tickets: ts };
+  return { estados: estados.filter((x) => x !== e), tickets: ts.map((t) => (t.estado === e ? { ...t, estado: "Abierto" } : t)) };
+}
+export function renameEstado(estados: string[], ts: Ticket[], viejo: string, nuevo: string) {
+  const n = nuevo.trim();
+  if (!n || ESTADOS_FIJOS.includes(viejo) || estados.includes(n)) return { estados, tickets: ts };
+  return { estados: estados.map((x) => (x === viejo ? n : x)), tickets: ts.map((t) => (t.estado === viejo ? { ...t, estado: n } : t)) };
+}

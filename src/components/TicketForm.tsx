@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CATEGORIAS, ESTADOS, PRIORIDADES, type Ticket } from "@/lib/rules";
+import { CATEGORIAS, estadosDe, PRIORIDADES, type Ticket } from "@/lib/rules";
 import type { DB } from "@/lib/store";
 
 function F({ label, children }: { label: string; children: ReactNode }) {
@@ -55,9 +55,16 @@ export function TicketForm({ t, db, onChange, showEstado }: { t: Ticket; db: DB;
       {showEstado && t.estado !== "Cerrado" && (
         <F label="Estado">
           <select className="field" value={t.estado} onChange={(e) => set("estado", e.target.value as Ticket["estado"])}>
-            {ESTADOS.filter((e) => e !== "Cerrado").map((c) => <option key={c}>{c}</option>)}
+            {estadosDe(db.config).filter((e) => e !== "Cerrado").map((c) => <option key={c}>{c}</option>)}
           </select>
         </F>
+      )}
+      <label className="flex items-center gap-2 text-sm font-semibold">
+        <input type="checkbox" className="h-5 w-5 accent-[var(--primary)]" checked={t.precioEstimado != null} onChange={(e) => set("precioEstimado", e.target.checked ? 0 : null)} />
+        Este ticket requiere precio
+      </label>
+      {t.precioEstimado != null && (
+        <F label="Precio estimado (MXN)"><input className="field" type="number" min={0} inputMode="decimal" value={t.precioEstimado || ""} onChange={(e) => set("precioEstimado", Number(e.target.value) || 0)} /></F>
       )}
       <F label="Días de garantía"><input className="field" type="number" min={0} value={t.diasGarantia ?? ""} onChange={(e) => set("diasGarantia", e.target.value === "" ? null : Number(e.target.value))} /></F>
       <F label="Notas"><textarea className="field" rows={2} value={t.notas} onChange={(e) => set("notas", e.target.value)} /></F>
