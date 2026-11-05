@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { addDays, todayISO, type Condominio, type Config, type Proveedor, type Responsable, type Ticket } from "./rules";
+import { ESTADOS, addDays, todayISO, type Condominio, type Config, type Proveedor, type Responsable, type Ticket } from "./rules";
 
 export interface DB {
   tickets: Ticket[];
@@ -67,6 +67,9 @@ function load(): DB {
     const raw = localStorage.getItem(KEY);
     cache = raw ? JSON.parse(raw) : seed();
   } catch { cache = seed(); }
+  const c = cache!;
+  if (!c.config.estados) c.config.estados = [...ESTADOS];
+  c.proveedores = c.proveedores.map((p, i) => (p.fechaAlta ? p : { ...p, fechaAlta: addDays(todayISO(), -(c.proveedores.length - i) * 7) }));
   localStorage.setItem(KEY, JSON.stringify(cache));
   return cache!;
 }
