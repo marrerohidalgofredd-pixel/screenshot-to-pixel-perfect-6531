@@ -114,7 +114,7 @@ export function sortProveedores(ps: Proveedor[], o: Orden): Proveedor[] {
 export function moveItem<T>(arr: T[], i: number, dir: -1 | 1): T[] {
   const j = i + dir;
   if (j < 0 || j >= arr.length) return arr;
-  const a = [...arr]; [a[i], a[j]] = [a[j], a[i]]; return a;
+  const a = [...arr]; const tmp = a[i]!; a[i] = a[j]!; a[j] = tmp; return a;
 }
 export function nombreValido(ps: Proveedor[], nombre: string, actual?: string): string | null {
   const n = nombre.trim();
