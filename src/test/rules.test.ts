@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canClose, canReopenWarranty, closeTicket, monthlySpend, overCap, providerStats, reopenWarranty, type Ticket } from "@/lib/rules";
+import { moveItem, nombreValido, removeEstado, renameProveedor, sortProveedores, canClose, canReopenWarranty, closeTicket, monthlySpend, overCap, providerStats, reopenWarranty, type Ticket } from "@/lib/rules";
 
 const mk = (o: Partial<Ticket> = {}): Ticket => ({
   id: "T-1", condominio: "A", ubicacion: "", categoria: "plomería", prioridad: "Normal", reporta: "", celular: "", descripcion: "", responsable: "Rosa",
@@ -38,5 +38,30 @@ describe("reglas", () => {
     const s = providerStats([mk({ calificacion: 4, reaperturas: 1 }), mk({ calificacion: 2 }), mk({ proveedor: "Q", calificacion: 5 })], "P");
     expect(s.promedio).toBe(3);
     expect(s.reaperturas).toBe(1);
+  });
+});
+
+describe("proveedores y estados", () => {
+  const ps = [{ nombre: "Beta", categoria: "x", fechaAlta: "2026-01-02" }, { nombre: "Alfa", categoria: "x", fechaAlta: "2026-03-01" }];
+  it("ordena por nombre y fecha", () => {
+    expect(sortProveedores(ps, "az")[0].nombre).toBe("Alfa");
+    expect(sortProveedores(ps, "za")[0].nombre).toBe("Beta");
+    expect(sortProveedores(ps, "recientes")[0].nombre).toBe("Alfa");
+    expect(sortProveedores(ps, "antiguos")[0].nombre).toBe("Beta");
+  });
+  it("mueve en orden manual", () => { expect(moveItem(["a", "b"], 1, -1)).toEqual(["b", "a"]); });
+  it("rechaza nombres repetidos o vacíos", () => {
+    expect(nombreValido(ps, "alfa")).not.toBeNull();
+    expect(nombreValido(ps, " ")).not.toBeNull();
+    expect(nombreValido(ps, "Gama")).toBeNull();
+  });
+  it("renombrar actualiza tickets", () => {
+    expect(renameProveedor([{ nombre: "P", categoria: "x" }], [mk()], "P", { nombre: "Nuevo" }).tickets[0].proveedor).toBe("Nuevo");
+  });
+  it("borrar estado en uso pasa tickets a Abierto; fijos no se borran", () => {
+    const r = removeEstado(["Abierto", "X", "Cerrado"], [mk({ estado: "X" })], "X");
+    expect(r.estados).toEqual(["Abierto", "Cerrado"]);
+    expect(r.tickets[0].estado).toBe("Abierto");
+    expect(removeEstado(["Abierto", "Cerrado"], [], "Cerrado").estados).toEqual(["Abierto", "Cerrado"]);
   });
 });
