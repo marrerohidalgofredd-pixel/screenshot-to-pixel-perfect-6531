@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Loading, Shell, btnOutline, btnPrimary } from "@/components/kit";
+import { Loading, PasswordInput, Shell, btnOutline, btnPrimary } from "@/components/kit";
 import { resetDemo, update, useDB } from "@/lib/store";
 import { ESTADOS_FIJOS, estadosDe, moveItem, removeEstado, renameEstado } from "@/lib/rules";
 
@@ -30,7 +30,7 @@ function Admin() {
     return (
       <Shell title="Admin">
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (pass === db.config.clave) { setOk(true); setForm({ tope: String(db.config.tope), gar: String(db.config.garantiaDefault), clave: db.config.clave }); } else setMsg("Clave incorrecta"); }}>
-          <input className="field" type="password" placeholder="Clave del panel" value={pass} onChange={(e) => setPass(e.target.value)} />
+          <PasswordInput placeholder="Clave del panel" value={pass} onChange={setPass} />
           {msg && <p className="text-sm font-bold text-destructive">{msg}</p>}
           <button className={`${btnPrimary} w-full`}>Entrar</button>
         </form>

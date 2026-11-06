@@ -74,3 +74,15 @@ export const btnWarranty = `${btn} bg-warranty text-warranty-foreground`;
 export function Loading() {
   return <p className="p-6 text-center text-muted-foreground">Cargando…</p>;
 }
+
+export function PasswordInput({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="relative">
+      <input className="field pr-12" type={show ? "text" : "password"} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} />
+      <button type="button" aria-label={show ? "Ocultar clave" : "Mostrar clave"} onClick={() => setShow(!show)} className="absolute inset-y-0 right-0 grid w-12 place-items-center text-muted-foreground">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />{show && <path d="M3 3l18 18" />}</svg>
+      </button>
+    </div>
+  );
+}
