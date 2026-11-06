@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Loading, PasswordInput, Shell, btnOutline, btnPrimary } from "@/components/kit";
 import { resetDemo, update, useDB } from "@/lib/store";
-import { ESTADOS_FIJOS, estadosDe, moveItem, removeEstado, renameEstado } from "@/lib/rules";
+import { mxn, ESTADOS_FIJOS, estadosDe, moveItem, removeEstado, renameEstado } from "@/lib/rules";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -27,6 +27,7 @@ function Admin() {
   const [nuevoC, setNuevoC] = useState("");
   const [quien, setQuien] = useState("");
   const [q, setQ] = useState("");
+  const [verId, setVerId] = useState("");
   if (!db) return <Shell title="Admin"><Loading /></Shell>;
 
   if (!ok)
@@ -100,12 +101,25 @@ function Admin() {
             <input className="field" placeholder="Buscar ID o texto" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           {db.tickets.filter((t) => (!quien || t.responsable === quien) && (!q || `${t.id} ${t.descripcion} ${t.condominio}`.toLowerCase().includes(q.toLowerCase()))).map((t) => (
-            <div key={t.id} className="flex items-center gap-2 border-t pt-2">
-              <div className="min-w-0 flex-1">
+            <div key={t.id} className="border-t pt-2">
+            <div className="flex items-center gap-2">
+              <button className="min-w-0 flex-1 text-left" aria-expanded={verId === t.id} onClick={() => setVerId(verId === t.id ? "" : t.id)}>
                 <p className="truncate text-sm font-semibold">{t.id} · {t.descripcion || "(sin descripción)"}</p>
-                <p className="truncate text-xs text-muted-foreground">{t.responsable} · {t.condominio} · {t.estado}</p>
-              </div>
+                <p className="truncate text-xs text-muted-foreground">{t.responsable} · {t.condominio} · {t.estado} · {verId === t.id ? "▲ ocultar" : "▼ ver datos"}</p>
+              </button>
               <button className="px-2 text-sm font-bold text-destructive" onClick={() => { if (confirm(`¿Borrar el ticket ${t.id}? No se puede deshacer.`)) update((d) => ({ ...d, tickets: d.tickets.filter((x) => x.id !== t.id) })); }}>Borrar</button>
+            </div>
+            {verId === t.id && (
+              <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg bg-muted p-3 text-xs">
+                {([
+                  ["Descripción", t.descripcion], ["Condominio", t.condominio], ["Ubicación", t.ubicacion], ["Categoría", t.categoria],
+                  ["Prioridad", t.prioridad], ["Estado", t.estado + (t.marcaGarantia ? " · Garantía" : "")], ["Responsable", t.responsable],
+                  ["Proveedor", t.proveedor || "Sin proveedor"], ["Reporta", `${t.reporta} ${t.celular}`], ["Abierto", t.fechaApertura],
+                  ["Cerrado", t.fechaCierre ?? "—"], ["Precio estimado", t.precioEstimado != null ? mxn(t.precioEstimado) : "—"],
+                  ["Costo", t.costoMXN != null ? mxn(t.costoMXN) : "—"], ["Calificación", t.calificacion ? `★ ${t.calificacion}` : "—"], ["Notas", t.notas || "—"],
+                ] as const).map(([k, v]) => (<Fragment key={k}><dt className="font-semibold text-muted-foreground">{k}</dt><dd className="break-words">{v || "—"}</dd></Fragment>))}
+              </dl>
+            )}
             </div>
           ))}
         </div>
