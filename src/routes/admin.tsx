@@ -24,6 +24,9 @@ function Admin() {
   const [form, setForm] = useState<{ tope: string; gar: string; clave: string } | null>(null);
   const [msg, setMsg] = useState("");
   const [nuevoE, setNuevoE] = useState("");
+  const [nuevoC, setNuevoC] = useState("");
+  const [quien, setQuien] = useState("");
+  const [q, setQ] = useState("");
   if (!db) return <Shell title="Admin"><Loading /></Shell>;
 
   if (!ok)
@@ -71,6 +74,40 @@ function Admin() {
             <input className="field" placeholder="Nuevo estado" value={nuevoE} onChange={(e) => setNuevoE(e.target.value)} />
             <button className={btnPrimary} onClick={() => { const n = nuevoE.trim(); const arr = estadosDe(db.config); if (!n || arr.includes(n)) return; const k = arr.indexOf("Cerrado"); update((d) => ({ ...d, config: { ...d.config, estados: [...arr.slice(0, k), n, ...arr.slice(k)] } })); setNuevoE(""); }}>Añadir</button>
           </div>
+        </div>
+        <div className="space-y-2 rounded-xl border bg-card p-3">
+          <h2 className="font-bold">Condominios</h2>
+          <p className="text-xs text-muted-foreground">Al borrar uno, sus tickets conservan el nombre.</p>
+          {db.condominios.map((c) => (
+            <div key={c.nombre} className="flex items-center gap-2">
+              <span className="flex-1 font-semibold">{c.nombre}</span>
+              <span className="text-xs text-muted-foreground">{db.tickets.filter((t) => t.condominio === c.nombre).length} tickets</span>
+              <button className="px-2 text-sm font-bold text-destructive" onClick={() => { if (confirm(`¿Borrar «${c.nombre}»?`)) update((d) => ({ ...d, condominios: d.condominios.filter((x) => x.nombre !== c.nombre) })); }}>Borrar</button>
+            </div>
+          ))}
+          <div className="flex gap-2">
+            <input className="field" placeholder="Nuevo condominio" value={nuevoC} onChange={(e) => setNuevoC(e.target.value)} />
+            <button className={btnPrimary} onClick={() => { const n = nuevoC.trim(); if (!n || db.condominios.some((c) => c.nombre.toLowerCase() === n.toLowerCase())) return setMsg("Nombre vacío o repetido"); update((d) => ({ ...d, condominios: [...d.condominios, { nombre: n, unidades: 0 }] })); setNuevoC(""); }}>Añadir</button>
+          </div>
+        </div>
+        <div className="space-y-2 rounded-xl border bg-card p-3">
+          <h2 className="font-bold">Borrar tickets</h2>
+          <div className="grid grid-cols-2 gap-2">
+            <select className="field" value={quien} onChange={(e) => setQuien(e.target.value)}>
+              <option value="">Todas las personas</option>
+              {db.responsables.map((r) => <option key={r.nombre}>{r.nombre}</option>)}
+            </select>
+            <input className="field" placeholder="Buscar ID o texto" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+          {db.tickets.filter((t) => (!quien || t.responsable === quien) && (!q || `${t.id} ${t.descripcion} ${t.condominio}`.toLowerCase().includes(q.toLowerCase()))).map((t) => (
+            <div key={t.id} className="flex items-center gap-2 border-t pt-2">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold">{t.id} · {t.descripcion || "(sin descripción)"}</p>
+                <p className="truncate text-xs text-muted-foreground">{t.responsable} · {t.condominio} · {t.estado}</p>
+              </div>
+              <button className="px-2 text-sm font-bold text-destructive" onClick={() => { if (confirm(`¿Borrar el ticket ${t.id}? No se puede deshacer.`)) update((d) => ({ ...d, tickets: d.tickets.filter((x) => x.id !== t.id) })); }}>Borrar</button>
+            </div>
+          ))}
         </div>
         <button className={`${btnOutline} w-full`} onClick={() => { if (confirm("¿Borrar todo y recargar los datos de ejemplo?")) { resetDemo(); setOk(false); setPass(""); } }}>Restaurar datos de ejemplo</button>
       </div>
