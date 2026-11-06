@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Loading, Shell, btnOutline, btnPrimary } from "@/components/kit";
+import { Loading, PasswordInput, Shell, btnOutline, btnPrimary } from "@/components/kit";
 import { CATEGORIAS, moveItem, nombreValido, providerStats, renameProveedor, sortProveedores, todayISO, type Orden, type Proveedor } from "@/lib/rules";
 import { update, useDB } from "@/lib/store";
 
@@ -51,7 +51,7 @@ function Proveedores() {
       <Shell title="Proveedores" action={header}>
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (pass === db.config.clave) { setAuth(true); setMsg(""); } else setMsg("Clave incorrecta"); }}>
           <p className="text-sm text-muted-foreground">Escribe la clave de admin para configurar proveedores.</p>
-          <input className="field" type="password" placeholder="Clave de admin" value={pass} onChange={(e) => setPass(e.target.value)} />
+          <PasswordInput placeholder="Clave de admin" value={pass} onChange={setPass} />
           {msg && <p className="text-sm font-bold text-destructive">{msg}</p>}
           <button className={`${btnPrimary} w-full`}>Entrar</button>
         </form>
